@@ -1,11 +1,11 @@
 <div class="page-heading">
   <div><div class="eyebrow">GESTÃO REGIONAL</div><h1 tabindex="-1">Federações</h1><p>Uma Federação reúne várias sociedades locais da IPB, suas diretorias e os contatos das presidências.</p></div>
-  <button class="button" type="button" (click)="createFederation()" [disabled]="saving()"><app-icon name="plus"/>Nova federação</button>
+  <button class="button" type="button" (click)="openFederationForm()" [disabled]="saving()"><app-icon name="plus"/>Nova federação</button>
 </div>
 @if(error()){<div class="alert error" role="alert">{{error()}}</div>}
 @if(message()){<div class="alert success" role="status">{{message()}}</div>}
 @if(loading()){<div class="panel loading" role="status"><span class="spinner"></span>Carregando federações…</div>}
-@else if(!federations().length){<section class="panel empty-state"><span class="empty-icon"><app-icon name="people"/></span><h2>Nenhuma federação cadastrada</h2><p>Crie uma federação para começar a reunir suas sociedades locais.</p><button class="button" type="button" (click)="createFederation()">Criar primeira federação</button></section>}
+@else if(!federations().length){<section class="panel empty-state"><span class="empty-icon"><app-icon name="people"/></span><h2>Nenhuma federação cadastrada</h2><p>Crie uma federação para começar a reunir suas sociedades locais.</p><button class="button" type="button" (click)="openFederationForm()">Criar primeira federação</button></section>}
 @else {
   <div class="federation-layout">
     <aside class="federation-list panel federation-panel"><div class="section-label">Estrutura regional</div><h2>Federações</h2><p>Cada modalidade possui sua própria Federação.</p>
@@ -21,6 +21,9 @@
       </section>
     </div>
   </div>
+}
+@if(federationFormOpen()){
+  <section class="panel federation-panel"><div class="page-heading"><div><div class="eyebrow">NOVA FEDERAÇÃO</div><h2>Identifique a Federação</h2><p>Escolha a modalidade. Esta Federação reunirá somente sociedades locais do mesmo tipo.</p></div></div><form class="federation-form" (ngSubmit)="createFederation()"><div class="field-grid"><div class="field"><label for="new-federation-name">Nome da Federação</label><input id="new-federation-name" name="newFederationName" [(ngModel)]="federationName" maxlength="160" placeholder="Ex.: Federação de UPHs" required></div><div class="field"><label for="new-federation-type">Modalidade</label><select id="new-federation-type" name="newFederationType" [(ngModel)]="federationType">@for(type of types;track type){<option [value]="type">{{type}}</option>}</select></div></div><div class="form-actions"><button class="button" type="submit" [disabled]="saving()">{{saving()?'Criando…':'Criar Federação'}}</button><button class="button secondary" type="button" (click)="cancelFederationForm()" [disabled]="saving()">Cancelar</button></div></form></section>
 }
 @if(formOpen()){
   <section class="panel federation-panel"><div class="page-heading"><div><div class="eyebrow">CADASTRO DE SOCIEDADE LOCAL</div><h2>{{editingId()?'Editar sociedade local':'Nova sociedade local'}}</h2><p>Cadastre uma unidade participante e sua diretoria própria.</p></div></div>
