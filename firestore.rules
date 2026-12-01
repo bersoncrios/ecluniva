@@ -52,10 +52,8 @@ service cloud.firestore {
     }
 
     function eligiblePublicPage(societyId) {
-      let society = get(/databases/$(database)/documents/societies/$(societyId)).data;
-      let billingPath = /databases/$(database)/documents/users/$(society.ownerId)/billing/$(societyId);
-      return exists(billingPath) && get(billingPath).data.status == 'authorized'
-        && get(billingPath).data.plan in ['essential','professional','institutional'];
+      // Temporário: o acesso pago está pausado e a página pública fica liberada.
+      return true;
     }
 
     function validPublicPage(data, pageId) {

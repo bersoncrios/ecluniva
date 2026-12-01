@@ -7,7 +7,7 @@ import { normalizeMember, todayISO } from './domain';
 import { boardAssignmentId, validBoardYear, validateBoardAssignment } from './board';
 import { sharedBirthday, CommunicationInvite } from './communication';
 import { environment } from '../../environments/environment';
-import { PLAN_LIMITS, planFromStatus } from './plans';
+import { BILLING_ENABLED, PLAN_LIMITS, planFromStatus } from './plans';
 import { LEGAL_VERSION } from './legal';
 
 @Injectable({ providedIn: 'root' })
@@ -308,6 +308,9 @@ export class DataService {
   async createSociety(churchName: string, type: SocietyType, name: string, churchAddress = ''): Promise<void> {
     const user = this.user();
     if (!user) throw new Error('Sessão encerrada.');
+    if (!BILLING_ENABLED) {
+      return this.createSocietyWithoutBilling(user, churchName, type, name, churchAddress);
+    }
     const billing = await runInInjectionContext(this.injector, () => getDocs(collection(this.firestore, `users/${user.uid}/billing`)));
     const accountPlan = billing.docs.reduce((current, item) => {
       const data = item.data();
@@ -329,6 +332,17 @@ export class DataService {
     this.select(society);
   }
 
+  private async createSocietyWithoutBilling(user: User, churchName: string, type: SocietyType, name: string, churchAddress: string): Promise<void> {
+    const version = this.authVersion;
+    const data = { ownerId: user.uid, churchName: churchName.trim(), churchAddress: {postalCode:'',street:churchAddress.trim(),number:'',complement:'',neighborhood:'',city:'',state:''}, type, name: name.trim() };
+    const ref = await runInInjectionContext(this.injector, () => addDoc(collection(this.firestore, 'societies'), {...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp()}));
+    if (version !== this.authVersion) return;
+    const society: Society = {...data, id: ref.id};
+    if(!this.ownedSocieties.some(item=>item.id===ref.id))this.ownedSocieties.push(society);
+    this.publishSocieties();
+    this.select(society);
+  }
+
   async updateSociety(current: Society, input: {churchName:string;type:SocietyType;name:string;churchAddress:string}): Promise<void> {
     const user=this.user();if(!user||current.ownerId!==user.uid||this.selected()?.id!==current.id)throw new Error('Sociedade indisponível.');
     const address={postalCode:'',street:input.churchAddress,number:'',complement:'',neighborhood:'',city:'',state:''};
@@ -342,11 +356,19 @@ export class DataService {
     const society = this.authorizedSociety();
     const data = normalizeMember(input);
     if (data.status === 'active' && (!id || this.members().find(item=>item.id===id)?.status !== 'active')) {
+      if (!BILLING_ENABLED) {
+        await this.saveMemberRecord(society, data, id);
+        return;
+      }
       const billing = await runInInjectionContext(this.injector, () => getDoc(doc(this.firestore, `users/${this.user()!.uid}/billing/${society.id}`)));
       const plan = billing.exists() && billing.data()['status']==='authorized' ? planFromStatus(billing.data()['plan']) : 'free';
       const limit = PLAN_LIMITS[plan].members;
       if (limit !== null && this.members().filter(item=>item.status==='active').length >= limit) throw new Error(`Seu plano permite até ${limit} membros ativos nesta sociedade. Faça upgrade para continuar.`);
     }
+    await this.saveMemberRecord(society, data, id);
+  }
+
+  private async saveMemberRecord(society: Society, data: MemberInput, id: string | null): Promise<void> {
     await runInInjectionContext(this.injector,async()=>{
       const ref=id?doc(this.firestore,`societies/${society.id}/members/${id}`):doc(collection(this.firestore,`societies/${society.id}/members`));
       const batch=writeBatch(this.firestore);

@@ -28,6 +28,7 @@ function validSignature(req) {
 }
 
 export const billingCheckout = onRequest({ secrets: [mpToken], cors: true }, async (req, res) => {
+  return send(res, 503, { error: 'Pagamentos temporariamente pausados.' });
   if (req.method !== 'POST') return send(res, 405, { error: 'Método não permitido.' });
   try {
     const header = req.get('authorization') || '';
@@ -44,6 +45,7 @@ export const billingCheckout = onRequest({ secrets: [mpToken], cors: true }, asy
 });
 
 export const mercadoPagoWebhook = onRequest({ secrets: [mpToken, mpWebhookSecret], cors: false }, async (req, res) => {
+  return send(res, 503, { error: 'Pagamentos temporariamente pausados.' });
   if (req.method !== 'POST' || !validSignature(req)) return send(res, 401, { error: 'Notificação inválida.' });
   try {
     const type = req.body?.type || req.query.type, id = req.body?.data?.id || req.query['data.id'] || req.query.data_id;

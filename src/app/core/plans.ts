@@ -1,5 +1,8 @@
 export type PlanKey = 'free' | 'essential' | 'professional' | 'institutional';
 export type QuotaKey = 'societies' | 'members' | 'minutes' | 'notices';
+// Temporário: o acesso ao produto fica liberado enquanto a cobrança está pausada.
+// Para reativar o billing no cliente, altere este valor para true e remova as respostas 503 dos endpoints.
+export const BILLING_ENABLED = false;
 export const PLAN_LIMITS: Record<PlanKey, Record<QuotaKey, number | null>> = {
   free: { societies: 1, members: 15, minutes: 6, notices: 6 },
   essential: { societies: 1, members: 35, minutes: 24, notices: 24 },

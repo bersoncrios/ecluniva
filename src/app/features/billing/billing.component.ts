@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Auth } from '@angular/fire/auth';
 import { DataService } from '../../core/data.service';
 import { BillingService } from '../../core/billing.service';
-import { PlanKey as ActivePlanKey } from '../../core/plans';
+import { BILLING_ENABLED, PlanKey as ActivePlanKey } from '../../core/plans';
 
 type PlanKey = Exclude<ActivePlanKey, 'free'>;
 const PLANS: { key: PlanKey; name: string; price: string; description: string; featured?: boolean }[] = [
@@ -15,6 +15,7 @@ const PLANS: { key: PlanKey; name: string; price: string; description: string; f
 export class BillingComponent {
   readonly data = inject(DataService); private readonly auth = inject(Auth); readonly plans = PLANS;
   readonly billing = inject(BillingService);
+  readonly billingEnabled = BILLING_ENABLED;
   constructor(){void this.billing.refreshPlanDates();}
   readonly activePlanName = () => this.billing.plan() === 'free' ? 'Grátis' : PLANS.find(plan => plan.key === this.billing.plan())?.name || 'Grátis';
   readonly planValidityLabel = () => { const end = this.billing.planEndsAt(); if (end === null) return ''; const days = Math.ceil((end - Date.now()) / 86400000); return days <= 0 ? 'Plano expira hoje' : `Plano válido por mais ${days} ${days === 1 ? 'dia' : 'dias'}`; };
@@ -22,6 +23,7 @@ export class BillingComponent {
   readonly busy = signal<PlanKey | ''>(''); readonly error = signal('');
   readonly reconciling = signal(false); subscriptionId = '';
   async subscribe(plan: PlanKey): Promise<void> {
+    if (!this.billingEnabled) { this.error.set('A assinatura está temporariamente indisponível.'); return; }
     const society = this.data.selected(), user = this.auth.currentUser; if (!society || !user || this.busy()) return;
     this.busy.set(plan); this.error.set('');
     try {
@@ -35,6 +37,7 @@ export class BillingComponent {
   }
 
   async reconcile(): Promise<void> {
+    if (!this.billingEnabled) { this.error.set('A verificação de pagamentos está temporariamente indisponível.'); return; }
     const society = this.data.selected(), user = this.auth.currentUser, subscriptionId = this.subscriptionId.trim();
     if (!society || !user || !subscriptionId || this.reconciling()) return;
     this.reconciling.set(true); this.error.set('');

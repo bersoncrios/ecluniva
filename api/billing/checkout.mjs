@@ -1,6 +1,7 @@
 import { db, json, plans, verifyUser } from './_shared.mjs';
 
 export default async function handler(req, res) {
+  return json(res, 503, { error: 'Pagamentos temporariamente pausados.' });
   if (req.method !== 'POST') return json(res, 405, { error: 'Método não permitido.' });
   try {
     const user = await verifyUser(req);

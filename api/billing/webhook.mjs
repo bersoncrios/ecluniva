@@ -18,6 +18,7 @@ function subscriptionDates(subscription) {
 }
 
 export default async function handler(req, res) {
+  return json(res, 503, { error: 'Pagamentos temporariamente pausados.' });
   if (req.method !== 'POST') return json(res, 405, { error: 'Método não permitido.' });
   if (!validWebhook(req)) return json(res, 401, { error: 'Assinatura inválida.' });
   let webhookEvent;

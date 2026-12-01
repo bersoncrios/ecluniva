@@ -15,7 +15,7 @@ import { PublicAttendanceComponent } from './features/attendance/public-attendan
 import { NoticesComponent } from './features/notices/notices.component';
 import { BillingComponent } from './features/billing/billing.component';
 import { BillingService } from './core/billing.service';
-import { PlanKey } from './core/plans';
+import { BILLING_ENABLED, PlanKey } from './core/plans';
 import { lookupPostalCode, postalCodeDigits, PostalCodeNotFoundError } from './core/viacep';
 import { PublicMemberUpdateComponent } from './features/members/public-member-update.component';
 import { AdminComponent } from './features/admin/admin.component';
@@ -162,6 +162,7 @@ export class AppComponent {
       this.cancelPostalLookup();
       const hash = location.hash.slice(1);
       const page = (['overview','members','birthdays','board','minutes','notices','communication','billing','public','admin','support'].includes(hash) ? hash : 'overview') as Page;
+      if (page === 'billing' && !BILLING_ENABLED) { history.replaceState({}, '', '#overview'); this.page.set('overview'); refreshDay(); return; }
       this.page.set(this.data.selected()&&!this.data.hasSocietyAccess()&&!['admin','support'].includes(page)?'communication':page);
       refreshDay();
     };
@@ -285,6 +286,7 @@ export class AppComponent {
 
   navigate(page: Page): void {
     if (this.busy() || this.exportBusy()) return;
+    if (page === 'billing' && !BILLING_ENABLED) return;
     if (page === 'admin' && !this.data.isAdmin()) { this.page.set('overview'); return; }
     this.cancelPostalLookup();
     this.page.set(this.data.selected()&&!this.data.hasSocietyAccess()&&!['admin','support'].includes(page)?'communication':page);
