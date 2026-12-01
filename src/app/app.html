@@ -148,7 +148,7 @@
       <p>Verifique a conexão e tente novamente.</p><button class="button" (click)="data.loadSocieties()">Tentar
         novamente</button>
     </div>
-    } @else if (createMode() || (!data.societies().length&&!pendingInvites().length&&!pendingAdminInvites().length)) {
+    } @else if (createMode()) {
     <form class="panel society-form" (ngSubmit)="createSociety()" novalidate>
       <div class="field"><label for="churchName">Igreja <span class="required-label">obrigatório</span></label><input
           id="churchName" name="churchName" [(ngModel)]="churchName" maxlength="160"
@@ -178,12 +178,16 @@
       </div>
     </form>
     } @else {
+    @if(!data.societies().length&&!pendingInvites().length&&!pendingAdminInvites().length){
+    <section class="panel creation-choice"><div class="eyebrow">COMO VOCÊ VAI ORGANIZAR?</div><h2>Escolha o tipo de cadastro</h2><p>Você pode começar por uma sociedade local ou criar uma Federação para reunir sociedades da mesma modalidade.</p><div class="creation-choice-actions"><button type="button" class="button" (click)="createMode.set(true)"><app-icon name="church"/><span><strong>Sociedade local</strong><small>Cadastre membros, diretoria e atividades da unidade.</small></span></button><button type="button" class="button secondary" (click)="beginFederationCreation()"><app-icon name="people"/><span><strong>Federação</strong><small>Organize as sociedades locais correspondentes da sua modalidade.</small></span></button></div></section>
+    } @else {
     <div class="society-grid">@for (society of data.societies(); track society.id) { <button
         class="society-choice panel" (click)="select(society)"><span class="society-type">{{ society.type
           }}</span><strong>{{ society.name }}</strong><span class="muted">{{ society.churchName }}</span><span
           class="choice-action">{{societyAccessLabel(society)}}<app-icon name="arrow" /></span></button> }<button
         class="society-choice create-choice" (click)="createMode.set(true)"><app-icon name="plus" /><strong>Criar
           sociedade</strong><span class="muted">Organize outra unidade local.</span></button></div>
+    }
     }
   </main>
   <footer class="public-footer"><span>Ecluniva</span>

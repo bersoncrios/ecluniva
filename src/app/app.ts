@@ -270,6 +270,11 @@ export class AppComponent {
     finally { this.busy.set(false); }
   }
 
+  beginFederationCreation(): void {
+    if (this.busy() || this.exportBusy()) return;
+    this.navigate('federation');
+  }
+
   beginSocietyEdit(): void {
     const society=this.data.selected();if(!society||!this.data.isOwner())return;
     this.editChurchName=society.churchName;this.editChurchAddress=society.churchAddress?.street??'';
