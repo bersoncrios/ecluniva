@@ -40,6 +40,7 @@ export class AppComponent {
   readonly types = SOCIETY_TYPES;
   readonly states = STATES;
   readonly page = signal<Page>('overview');
+  readonly organizationScope = signal<'societies'|'federations'>('societies');
   readonly federationTargetId = signal<string|null>(null);
   readonly pendingInvites=computed(()=>this.data.incomingInvites().filter(invite=>invite.status==='pending'));
   readonly pendingAdminInvites=computed(()=>this.data.incomingAdminInvites().filter(invite=>invite.status==='pending'));
