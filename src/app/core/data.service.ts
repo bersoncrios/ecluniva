@@ -1,7 +1,7 @@
 import { Injectable, Injector, computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { Auth, GoogleAuthProvider, User, onAuthStateChanged, signInWithPopup, signInWithEmailAndPassword, signOut } from '@angular/fire/auth';
 import { Firestore, collection, query, where, onSnapshot, addDoc, doc, getDoc, getDocs, serverTimestamp, Unsubscribe, runTransaction, deleteDoc, writeBatch, updateDoc, setDoc } from '@angular/fire/firestore';
-import { BoardAssignment, Member, MemberInput, Society, SocietyAdmin, SocietyAdminInvite, SocietyType } from './models';
+import { BoardAssignment, Federation, Member, MemberInput, Society, SocietyAdmin, SocietyAdminInvite, SocietyType } from './models';
 import { EmailService } from './email.service';
 import { normalizeMember, todayISO } from './domain';
 import { boardAssignmentId, validBoardYear, validateBoardAssignment } from './board';
@@ -23,6 +23,7 @@ export class DataService {
   readonly isAdmin = signal(false);
   readonly societies = signal<Society[]>([]);
   readonly federations = signal(0);
+  readonly federationItems = signal<Federation[]>([]);
   readonly federationsLoaded = signal(false);
   readonly selected = signal<Society | null>(null);
   readonly members = signal<Member[]>([]);
@@ -112,7 +113,7 @@ export class DataService {
   loadSocieties(): void {
     const user=this.user();if(!user)return;
     this.unsubscribeSocieties?.();this.unsubscribeFederations?.();this.unsubscribeInvites?.();this.unsubscribeAdminInvites?.();
-    this.ownedSocieties=[];this.adminSocieties=[];this.adminSocietyIds.clear();this.societies.set([]);this.federations.set(0);this.federationsLoaded.set(false);this.incomingInvites.set([]);this.incomingAdminInvites.set([]);this.societiesError.set('');this.societiesLoading.set(true);
+    this.ownedSocieties=[];this.adminSocieties=[];this.adminSocietyIds.clear();this.societies.set([]);this.federations.set(0);this.federationItems.set([]);this.federationsLoaded.set(false);this.incomingInvites.set([]);this.incomingAdminInvites.set([]);this.societiesError.set('');this.societiesLoading.set(true);
     const version=this.authVersion;let ownedLoaded=false,invitesLoaded=!user.emailVerified||!user.email,adminInvitesLoaded=!user.emailVerified||!user.email;
     const publish=()=>{if(version!==this.authVersion)return;this.publishSocieties();this.societiesLoading.set(!ownedLoaded||!invitesLoaded||!adminInvitesLoaded);};
     runInInjectionContext(this.injector,()=>{
@@ -122,7 +123,7 @@ export class DataService {
       },()=>{if(version===this.authVersion){this.ownedSocieties=[];ownedLoaded=true;this.societiesError.set('Não foi possível carregar suas sociedades.');publish();}});
       this.unsubscribeFederations=onSnapshot(query(collection(this.firestore,'federations'),where('ownerId','==',user.uid)),snapshot=>{
         if(version!==this.authVersion)return;
-        this.federations.set(snapshot.size);this.federationsLoaded.set(true);
+        this.federationItems.set(snapshot.docs.map(item=>({...item.data(),id:item.id}) as Federation).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')));this.federations.set(snapshot.size);this.federationsLoaded.set(true);
       },()=>{if(version===this.authVersion)this.federationsLoaded.set(true);});
       if(!invitesLoaded)this.unsubscribeInvites=onSnapshot(query(collection(this.firestore,'communicationInvites'),where('email','==',user.email!.toLowerCase())),snapshot=>{
         if(version!==this.authVersion)return;
@@ -483,7 +484,7 @@ export class DataService {
     this.unsubscribeInvites?.();this.unsubscribeInvites=undefined;this.unsubscribeAdminInvites?.();this.unsubscribeAdminInvites=undefined;this.incomingInvites.set([]);this.incomingAdminInvites.set([]);this.societyAdmins.set([]);this.societyAdminInvites.set([]);this.ownedSocieties=[];this.adminSocieties=[];this.adminSocietyIds.clear();
     this.clearSelection();
     this.societies.set([]);
-    this.federations.set(0);this.federationsLoaded.set(false);
+    this.federations.set(0);this.federationItems.set([]);this.federationsLoaded.set(false);
     this.societiesLoading.set(false);
     this.societiesError.set('');
   }

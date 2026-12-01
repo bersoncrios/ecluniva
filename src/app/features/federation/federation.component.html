@@ -7,6 +7,9 @@
 @if(loading()){<div class="panel loading" role="status"><span class="spinner"></span>Carregando federações…</div>}
 @else if(!federations().length){<section class="panel empty-state"><span class="empty-icon"><app-icon name="people"/></span><h2>Nenhuma federação cadastrada</h2><p>Crie uma federação para começar a reunir suas sociedades locais.</p><button class="button" type="button" (click)="openFederationForm()">Criar primeira federação</button></section>}
 @else {
+  <nav class="federation-dashboard-nav panel" aria-label="Menu da Federação"><button type="button" [class.active]="federationView()==='societies'" (click)="federationView.set('societies')"><app-icon name="people"/>Sociedades locais</button><button type="button" [class.active]="federationView()==='board'" (click)="federationView.set('board')"><app-icon name="board"/>Diretoria da Federação</button><button type="button"><app-icon name="calendar"/>Atividades da Federação</button></nav>
+  @if(federationView()==='board'){<section class="panel federation-panel federation-empty-dashboard"><div class="section-label">GOVERNANÇA</div><h2>Diretoria da Federação {{selectedType()}}</h2><p>Cadastre aqui os responsáveis pela Federação, separados das diretorias das sociedades locais.</p><button class="button" type="button" disabled>Adicionar integrante da diretoria</button></section>}
+  @else {
   <div class="federation-layout">
     <aside class="federation-list panel federation-panel"><div class="section-label">Estrutura regional</div><h2>Federações</h2><p>Cada modalidade possui sua própria Federação.</p>
       @for(item of federations();track item.id){<button class="federation-choice" [class.active]="selectedId()===item.id" type="button" (click)="select(item)"><strong>{{item.type}} · {{item.name}}</strong><small>{{item.region||'Região não informada'}}</small></button>}
@@ -21,6 +24,7 @@
       </section>
     </div>
   </div>
+  }
 }
 @if(federationFormOpen()){
   <section class="panel federation-panel"><div class="page-heading"><div><div class="eyebrow">NOVA FEDERAÇÃO</div><h2>Identifique a Federação</h2><p>Escolha a modalidade. Esta Federação reunirá somente sociedades locais do mesmo tipo.</p></div></div><form class="federation-form" (ngSubmit)="createFederation()"><div class="field-grid"><div class="field"><label for="new-federation-name">Nome da Federação</label><input id="new-federation-name" name="newFederationName" [(ngModel)]="federationName" maxlength="160" placeholder="Ex.: Federação de UPHs" required></div><div class="field"><label for="new-federation-type">Modalidade</label><select id="new-federation-type" name="newFederationType" [(ngModel)]="federationType">@for(type of types;track type){<option [value]="type">{{type}}</option>}</select></div></div><div class="form-actions"><button class="button" type="submit" [disabled]="saving()">{{saving()?'Criando…':'Criar Federação'}}</button><button class="button secondary" type="button" (click)="cancelFederationForm()" [disabled]="saving()">Cancelar</button></div></form></section>

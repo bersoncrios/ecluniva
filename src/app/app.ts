@@ -2,7 +2,7 @@ import { Component, DestroyRef, ElementRef, ViewChild, computed, effect, inject,
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService } from './core/data.service';
-import { Member, MemberInput, Society, SocietyAdmin, SocietyAdminInvite, SocietyType, SOCIETY_TYPES, STATES } from './core/models';
+import { Federation, Member, MemberInput, Society, SocietyAdmin, SocietyAdminInvite, SocietyType, SOCIETY_TYPES, STATES } from './core/models';
 import { emptyMember, validateMember, filterMembers, todayISO, displayDate, birthdayEvents, summarize } from './core/domain';
 import { exportRoster } from './core/export';
 import { environment } from '../environments/environment';
@@ -40,6 +40,7 @@ export class AppComponent {
   readonly types = SOCIETY_TYPES;
   readonly states = STATES;
   readonly page = signal<Page>('overview');
+  readonly federationTargetId = signal<string|null>(null);
   readonly pendingInvites=computed(()=>this.data.incomingInvites().filter(invite=>invite.status==='pending'));
   readonly pendingAdminInvites=computed(()=>this.data.incomingAdminInvites().filter(invite=>invite.status==='pending'));
   readonly presenceEntry=signal(location.hash.startsWith('#presenca/'));
@@ -303,6 +304,8 @@ export class AppComponent {
     window.scrollTo({top:0,behavior:'instant'});
     setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
   }
+
+  openFederation(federation: Federation): void { this.federationTargetId.set(federation.id); this.navigate('federation'); }
 
   newMember(): void {
     this.cancelPostalLookup();
