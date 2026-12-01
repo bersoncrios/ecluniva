@@ -22,6 +22,8 @@ export class DataService {
   readonly user = signal<User | null>(null);
   readonly isAdmin = signal(false);
   readonly societies = signal<Society[]>([]);
+  readonly federations = signal(0);
+  readonly federationsLoaded = signal(false);
   readonly selected = signal<Society | null>(null);
   readonly members = signal<Member[]>([]);
   readonly isOwner = computed(()=>!!this.selected()&&this.selected()!.ownerId===this.user()?.uid);
@@ -51,6 +53,7 @@ export class DataService {
   private unsubscribeBoard?: Unsubscribe;
   private boardVersion = 0;
   private unsubscribeSocieties?: Unsubscribe;
+  private unsubscribeFederations?: Unsubscribe;
   private unsubscribeMembers?: Unsubscribe;
   private authVersion = 0;
   private memberVersion = 0;
@@ -108,8 +111,8 @@ export class DataService {
 
   loadSocieties(): void {
     const user=this.user();if(!user)return;
-    this.unsubscribeSocieties?.();this.unsubscribeInvites?.();this.unsubscribeAdminInvites?.();
-    this.ownedSocieties=[];this.adminSocieties=[];this.adminSocietyIds.clear();this.societies.set([]);this.incomingInvites.set([]);this.incomingAdminInvites.set([]);this.societiesError.set('');this.societiesLoading.set(true);
+    this.unsubscribeSocieties?.();this.unsubscribeFederations?.();this.unsubscribeInvites?.();this.unsubscribeAdminInvites?.();
+    this.ownedSocieties=[];this.adminSocieties=[];this.adminSocietyIds.clear();this.societies.set([]);this.federations.set(0);this.federationsLoaded.set(false);this.incomingInvites.set([]);this.incomingAdminInvites.set([]);this.societiesError.set('');this.societiesLoading.set(true);
     const version=this.authVersion;let ownedLoaded=false,invitesLoaded=!user.emailVerified||!user.email,adminInvitesLoaded=!user.emailVerified||!user.email;
     const publish=()=>{if(version!==this.authVersion)return;this.publishSocieties();this.societiesLoading.set(!ownedLoaded||!invitesLoaded||!adminInvitesLoaded);};
     runInInjectionContext(this.injector,()=>{
@@ -117,6 +120,10 @@ export class DataService {
         if(version!==this.authVersion)return;
         this.ownedSocieties=snapshot.docs.map(item=>({...item.data(),id:item.id}) as Society);ownedLoaded=true;publish();
       },()=>{if(version===this.authVersion){this.ownedSocieties=[];ownedLoaded=true;this.societiesError.set('Não foi possível carregar suas sociedades.');publish();}});
+      this.unsubscribeFederations=onSnapshot(query(collection(this.firestore,'federations'),where('ownerId','==',user.uid)),snapshot=>{
+        if(version!==this.authVersion)return;
+        this.federations.set(snapshot.size);this.federationsLoaded.set(true);
+      },()=>{if(version===this.authVersion)this.federationsLoaded.set(true);});
       if(!invitesLoaded)this.unsubscribeInvites=onSnapshot(query(collection(this.firestore,'communicationInvites'),where('email','==',user.email!.toLowerCase())),snapshot=>{
         if(version!==this.authVersion)return;
         this.incomingInvites.set(snapshot.docs.map(item=>({...item.data(),id:item.id}) as CommunicationInvite));invitesLoaded=true;publish();
@@ -472,9 +479,11 @@ export class DataService {
     this.legalReady.set(false);this.legalAccepted.set(false);
     this.unsubscribeSocieties?.();
     this.unsubscribeSocieties = undefined;
+    this.unsubscribeFederations?.();this.unsubscribeFederations=undefined;
     this.unsubscribeInvites?.();this.unsubscribeInvites=undefined;this.unsubscribeAdminInvites?.();this.unsubscribeAdminInvites=undefined;this.incomingInvites.set([]);this.incomingAdminInvites.set([]);this.societyAdmins.set([]);this.societyAdminInvites.set([]);this.ownedSocieties=[];this.adminSocieties=[];this.adminSocietyIds.clear();
     this.clearSelection();
     this.societies.set([]);
+    this.federations.set(0);this.federationsLoaded.set(false);
     this.societiesLoading.set(false);
     this.societiesError.set('');
   }
