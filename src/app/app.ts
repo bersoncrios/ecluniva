@@ -291,11 +291,15 @@ export class AppComponent {
     finally{this.societyEditBusy.set(false);}
   }
 
-  navigate(page: Page): void {
+  navigate(page: Page, federationId: string|null = null): void {
     if (this.busy() || this.exportBusy()) return;
     if (page === 'billing' && !BILLING_ENABLED) return;
     if (page === 'admin' && !this.data.isAdmin()) { this.page.set('overview'); return; }
     this.cancelPostalLookup();
+    if (page === 'federation') {
+      this.federationTargetId.set(federationId);
+      try { federationId ? sessionStorage.setItem('ecluniva:federation-target', federationId) : sessionStorage.removeItem('ecluniva:federation-target'); } catch { /* optional storage */ }
+    }
     this.page.set(this.data.selected()&&!this.data.hasSocietyAccess()&&!['admin','support'].includes(page)?'communication':page);
     this.boardMemberId.set(null);
     this.today.set(todayISO());
@@ -305,7 +309,7 @@ export class AppComponent {
     setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
   }
 
-  openFederation(federation: Federation): void { this.federationTargetId.set(federation.id); try { sessionStorage.setItem('ecluniva:federation-target', federation.id); } catch { /* optional storage */ } this.navigate('federation'); }
+  openFederation(federation: Federation): void { this.navigate('federation', federation.id); }
 
   newMember(): void {
     this.cancelPostalLookup();
