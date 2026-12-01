@@ -305,7 +305,7 @@ export class AppComponent {
     setTimeout(() => document.querySelector<HTMLElement>('main h1')?.focus());
   }
 
-  openFederation(federation: Federation): void { this.federationTargetId.set(federation.id); this.navigate('federation'); }
+  openFederation(federation: Federation): void { this.federationTargetId.set(federation.id); try { sessionStorage.setItem('ecluniva:federation-target', federation.id); } catch { /* optional storage */ } this.navigate('federation'); }
 
   newMember(): void {
     this.cancelPostalLookup();
