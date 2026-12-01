@@ -16,9 +16,6 @@
   @if(federationView()==='overview'){<section class="federation-stats-grid" aria-label="Resumo da Federação"><article class="panel federation-stat"><span>Sociedades locais</span><strong>{{locals().length}}</strong><small>Unidades cadastradas</small></article><article class="panel federation-stat"><span>Ativas</span><strong>{{activeLocalCount()}}</strong><small>Participam da Federação</small></article><article class="panel federation-stat"><span>Igrejas sem {{selectedType()}}</span><strong>{{churchesWithoutSociety()}}</strong><small>Acompanhe novas unidades locais</small></article></section>}
   @if(federationView()==='societies' || federationView()==='profile') {
   <div class="federation-layout">
-    <aside class="federation-list panel federation-panel"><div class="section-label">Estrutura regional</div><h2>Federações</h2><p>Cada modalidade possui sua própria Federação.</p>
-      @for(item of federations();track item.id){<button class="federation-choice" [class.active]="selectedId()===item.id" type="button" (click)="select(item)"><strong>{{item.type}} · {{item.name}}</strong><small>{{item.region||'Região não informada'}}</small></button>}
-    </aside>
     <div class="federation-content">
       @if(federationView()==='profile'){
       <section class="panel federation-panel"><div class="section-label">Identificação</div><h2>Dados da Federação {{selectedType()}}</h2><p>Esta entidade congrega somente sociedades locais da modalidade {{selectedType()}}.</p>
