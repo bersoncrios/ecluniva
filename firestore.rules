@@ -650,6 +650,34 @@ service cloud.firestore {
       }
     }
 
+    match /federations/{federationId} {
+      allow read: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.keys().hasAll(['ownerId','name','type'])
+        && request.resource.data.keys().hasOnly(['ownerId','name','type','region','contactName','phone','email','createdAt','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2
+        && request.resource.data.type in ['UPH','SAF','UMP','UCP','UPA']
+        && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.keys().hasOnly(['ownerId','name','type','region','contactName','phone','email','createdAt','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2
+        && request.resource.data.type in ['UPH','SAF','UMP','UCP','UPA']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+      match /localSocieties/{localId} {
+        allow read: if signedIn() && get(/databases/$(database)/documents/federations/$(federationId)).data.ownerId == request.auth.uid;
+        allow create, update: if signedIn() && get(/databases/$(database)/documents/federations/$(federationId)).data.ownerId == request.auth.uid
+          && request.resource.data.keys().hasAll(['name','type','directors'])
+          && request.resource.data.keys().hasOnly(['name','type','churchName','city','presidentName','presidentPhone','presidentEmail','directors','notes','updatedAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() >= 2
+          && request.resource.data.type in ['UPH','SAF','UMP','UCP','UPA']
+          && request.resource.data.type == get(/databases/$(database)/documents/federations/$(federationId)).data.type
+          && request.resource.data.directors is list && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+
     match /users/{userId}/billing/{societyId} {
       allow read: if (signedIn() && request.auth.uid == userId) || isAdmin();
       allow write: if false;

@@ -11,3 +11,7 @@ export interface Member extends MemberInput { id: string; }
 export interface BirthdayEvent { member: Member; date: string; daysAway: number; adapted: boolean; }
 export interface BoardAssignment { id: string; year: number; memberId: string; role: string; }
 export interface BoardEntry extends BoardAssignment { member: Member | null; }
+export interface FederationDirector { id: string; name: string; role: string; phone: string; email: string; }
+export interface FederationProfile { name: string; region: string; contactName: string; phone: string; email: string; }
+export interface Federation extends FederationProfile { id: string; ownerId: string; type: SocietyType; }
+export interface FederationLocalSociety { id: string; name: string; type: SocietyType; churchName: string; city: string; presidentName: string; presidentPhone: string; presidentEmail: string; directors: FederationDirector[]; notes: string; }

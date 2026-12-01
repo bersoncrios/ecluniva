@@ -21,14 +21,15 @@ import { PublicMemberUpdateComponent } from './features/members/public-member-up
 import { AdminComponent } from './features/admin/admin.component';
 import { SupportComponent } from './features/support/support.component';
 import { PublicPageComponent } from './features/public-page/public-page.component';
+import { FederationComponent } from './features/federation/federation.component';
 import { PublicSocietyPageComponent } from './features/public-page/public-society-page.component';
 import { LegalDocumentComponent } from './features/legal/legal-document.component';
 import { LegalConsentComponent } from './features/legal/legal-consent.component';
 import type { LegalDocument } from './core/legal';
 
-type Page = 'overview' | 'members' | 'birthdays' | 'member' | 'board' | 'minutes' | 'notices' | 'communication' | 'billing' | 'public' | 'admin' | 'support';
+type Page = 'overview' | 'members' | 'birthdays' | 'member' | 'board' | 'minutes' | 'notices' | 'communication' | 'billing' | 'federation' | 'public' | 'admin' | 'support';
 type DateParts = { day:string; month:string; year:string };
-@Component({ selector:'app-root', standalone:true, imports:[CommonModule, FormsModule, IconComponent, BoardComponent, MinutesComponent, NoticesComponent, CommunicationComponent, PublicAttendanceComponent, BillingComponent, PublicMemberUpdateComponent, AdminComponent, SupportComponent, PublicPageComponent, PublicSocietyPageComponent, LegalDocumentComponent, LegalConsentComponent], templateUrl:'./app.html' })
+@Component({ selector:'app-root', standalone:true, imports:[CommonModule, FormsModule, IconComponent, BoardComponent, MinutesComponent, NoticesComponent, CommunicationComponent, PublicAttendanceComponent, BillingComponent, FederationComponent, PublicMemberUpdateComponent, AdminComponent, SupportComponent, PublicPageComponent, PublicSocietyPageComponent, LegalDocumentComponent, LegalConsentComponent], templateUrl:'./app.html' })
 export class AppComponent {
   readonly data = inject(DataService);
   readonly billing = inject(BillingService);
@@ -161,7 +162,7 @@ export class AppComponent {
       this.boardMemberId.set(null);
       this.cancelPostalLookup();
       const hash = location.hash.slice(1);
-      const page = (['overview','members','birthdays','board','minutes','notices','communication','billing','public','admin','support'].includes(hash) ? hash : 'overview') as Page;
+      const page = (['overview','members','birthdays','board','minutes','notices','communication','billing','federation','public','admin','support'].includes(hash) ? hash : 'overview') as Page;
       if (page === 'billing' && !BILLING_ENABLED) { history.replaceState({}, '', '#overview'); this.page.set('overview'); refreshDay(); return; }
       this.page.set(this.data.selected()&&!this.data.hasSocietyAccess()&&!['admin','support'].includes(page)?'communication':page);
       refreshDay();
